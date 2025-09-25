@@ -1,13 +1,12 @@
 # disaggregate_racking.py
-# August 7 2025
 #
 # Convert tabular racking data with multiple core sections per row 
 # to a single section per row, preserving the cores' Location and Tube IDs.
 #
 # Input:
-# CSV with Location, Tube/Container ID, Core 1, Core 2... headers in row 1
+# CSV with Location, Tube/Container ID, Core 1, Core 2... headers in row 1.
 # Each data row must have non-empty values for Location and Core 1. Tube/Container ID can be empty.
-# It may have additional non-empty values in Core 2+ and beyond.
+# Row may have additional non-empty values in Core 2+ and beyond.
 #
 # Output:
 # CSV with Location, Tube ID, Core headers in row 1, followed by corresponding data rows.
@@ -39,7 +38,7 @@ def create_single_section_rows(row):
             ss_rows.append(section_row)
     return ss_rows
 
-def convert(inputfile, outputfile):
+def disaggregate(inputfile, outputfile):
     all_rows = []
     with open(inputfile, 'rt') as f:
         reader = csv.reader(f)
@@ -63,9 +62,9 @@ def convert_dirs(input_dir, output_dir):
     output_abspath = os.path.abspath(output_dir)
 
     for cf in csv_files:
-        print(f'Converting {cf}...')
+        print(f'Disaggregating racking data in {cf}...')
         output_file = f"{cf.split('.')[0]}_one_per_row.csv"
-        convert(os.path.join(input_abspath, cf), os.path.join(output_abspath, output_file))
+        disaggregate(os.path.join(input_abspath, cf), os.path.join(output_abspath, output_file))
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:

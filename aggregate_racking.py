@@ -1,9 +1,7 @@
 # aggregate_racking.py
-# September 25 2025
 #
 # Convert tabular racking data with one core section and location per row
 # to a single row per location with all corresponding core sections.
-# Reverses the output of separate_by_core.py.
 #
 # Input:
 # CSV with no headers and data rows of form [Core ID, Location ID].
@@ -12,7 +10,7 @@
 # CSV with a single row for each unique Location ID followed by all
 # Core IDs corresppnding to that location.
 
-import csv
+import csv, os, sys
 
 # Read UTF-8 encoded CSV file with two columns, section and location.
 # Return list of (section, location) tuples.
@@ -38,9 +36,17 @@ def write_aggregate_csv(agg_file, agg_dict):
         for loc, cores in agg_dict.items() :
             writer.writerow([loc] + cores)
 
+def convert_dirs(input_dir, output_dir):
+    csv_files = [f for f in os.listdir(input_dir) if f.endswith('.csv')]
+    for cf in csv_files:
+        print(f'Aggregating racking data in {cf}...')
+        core_loc_data = read_core_location_csv(os.path.join(input_dir, cf))
+        agg_dict = aggregate_core_locations(core_loc_data)
+        agg_file = f"{cf.split('.')[0]}_aggregated.csv"
+        write_aggregate_csv(os.path.join(output_dir, agg_file), agg_dict)
+
 if __name__ == "__main__":
-    input_file = 'input.csv'
-    cl_data = read_core_location_csv(input_file)
-    agg_dict = aggregate_core_locations(cl_data)
-    write_aggregate_csv(f"{input_file.split('.')[0]}_aggregated.csv", agg_dict)
-    
+    if len(sys.argv) < 3:
+        print("Usage:\npython aggregate_racking.py [dir containing input .csv files] [dir to write .csv output files]")
+    else:
+        convert_dirs(sys.argv[1], sys.argv[2])

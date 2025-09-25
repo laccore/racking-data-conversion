@@ -1,5 +1,4 @@
 # excel_to_csv.py
-# September 22 2025
 #
 # Gemini-generated script to convert specified sheet of an Excel file to CSV.
 # Added __main__ to convert all .xls and .xlsx files in a dir to .csv of the same name.
